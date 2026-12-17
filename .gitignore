@@ -1,0 +1,10 @@
+# Build output: every content repository writes into its own output/ directory.
+output/
+
+# Editor and OS noise.
+.DS_Store
+*.swp
+
+# Binaries built from this module.
+/gostaticblog
+/dist/

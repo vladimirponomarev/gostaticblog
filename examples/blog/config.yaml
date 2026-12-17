@@ -1,0 +1,52 @@
+# gostaticblog configuration.
+siteTitle: "My Blog"
+# baseURL is required and must be absolute: canonical links, og:url, Atom ids,
+# sitemap.xml and robots.txt are all built from it. A trailing "/" is fine.
+baseURL: "https://example.com"
+
+# Paths are relative to the directory where gostaticblog runs.
+contentDir: "./content"
+templatesDir: "./templates" # optional: only files that override the default theme
+staticDir: "./static"       # optional: only files that override the default theme
+outputDir: "./output"
+
+# How page addresses are written in the canonical links, og:url, Atom ids,
+# sitemap.xml and the links between the pages. false: /about.html — works on
+# any static host. true: /about — the host must then serve /about from
+# about.html and redirect .html to it (the nginx configuration in the
+# generator's README does both).
+# urls:
+#   extensionless: false
+
+# Post pagination: index.html lists the newest pageSize posts. When there are
+# more, the numbered pages are written to output/posts/1.html, posts/2.html, ...
+# and linked from the list (posts/1 repeats the home page).
+# pagination:
+#   pageSize: 6   # posts per listing page; 0 disables pagination
+
+# Atom 1.0 feed: output/feed.xml plus an autodiscovery <link> in every page.
+# The defaults below are already active; uncomment to change them.
+# feed:
+#   enabled: true        # false: no feed and no <link rel="alternate">
+#   filename: "feed.xml" # path relative to outputDir
+#   limit: 20            # newest posts in the feed; 0 includes every post
+#   author: "Your Name"  # used when a post has no "author"
+#   id: ""               # defaults to baseURL + "/" + filename
+
+# Open Graph and Twitter Cards: site-wide defaults, overridable in front matter.
+# Without this section the tags still work: og:title falls back to siteTitle,
+# there is no description or image, and twitter:card is "summary".
+# seo:
+#   description: "A minimal static blog built with gostaticblog."
+#   image: "og-default.png" # static/og-default.png; a full https:// URL works too
+#   locale: "en_US"         # og:locale, for example ru_RU
+#   twitter:
+#     site: "@yoursite"     # both handles must start with "@"
+#     creator: "@yourauthor"
+
+# 404 page: output/404.html, generated on every build.
+# Put content/pages/404.md in the repository to replace the title and text.
+# notFound:
+#   enabled: true
+#   title: "404 — Page Not Found"
+#   message: "The page you are looking for does not exist. Try the home page."

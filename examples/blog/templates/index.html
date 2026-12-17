@@ -1,0 +1,25 @@
+{{define "content"}}
+<h1 class="index-title">{{.Site.Title}}</h1>
+{{if .Posts}}
+<ul class="post-list">
+{{range .Posts}}
+<li class="post-item">
+<a class="post-link" href="{{.URL}}">{{if .Title}}{{.Title}}{{else}}Untitled{{end}}</a>
+{{if .Date}}<time class="post-date" datetime="{{.DateISO}}">{{.Date}}</time>{{end}}
+{{if .Description}}<p class="post-description">{{.Description}}</p>{{end}}
+</li>
+{{end}}
+</ul>
+{{else}}
+<p class="empty">No posts yet. Write your first post in content/posts/.</p>
+{{end}}
+{{if .Pagination}}
+<nav class="pagination" aria-label="Pagination">
+{{if .Pagination.PrevURL}}<a class="pagination-step pagination-prev" href="{{.Pagination.PrevURL}}" rel="prev">← Newer</a>{{end}}
+<ol class="pagination-pages">
+{{range .Pagination.Pages}}{{if .Current}}<li class="pagination-item"><span class="pagination-current" aria-current="page">{{.Number}}</span></li>{{else}}<li class="pagination-item"><a class="pagination-link" href="{{.URL}}">{{.Number}}</a></li>{{end}}{{end}}
+</ol>
+{{if .Pagination.NextURL}}<a class="pagination-step pagination-next" href="{{.Pagination.NextURL}}" rel="next">Older →</a>{{end}}
+</nav>
+{{end}}
+{{end}}

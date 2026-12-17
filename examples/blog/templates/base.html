@@ -1,0 +1,49 @@
+{{define "base"}}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{if .Page.Title}}{{.Page.Title}} · {{end}}{{.Site.Title}}</title>
+{{if .SEO.Description}}<meta name="description" content="{{.SEO.Description}}">
+{{end}}{{if .SEO.NoIndex}}<meta name="robots" content="noindex">
+{{end}}{{if and .SEO.URL (not .SEO.NoIndex)}}<link rel="canonical" href="{{.SEO.URL}}">
+{{end}}<meta property="og:type" content="{{.SEO.Type}}">
+<meta property="og:title" content="{{.SEO.Title}}">
+<meta property="og:url" content="{{.SEO.URL}}">
+<meta property="og:site_name" content="{{.SEO.SiteName}}">
+{{if .SEO.Description}}<meta property="og:description" content="{{.SEO.Description}}">
+{{end}}{{if .SEO.Image}}<meta property="og:image" content="{{.SEO.Image}}">
+{{end}}{{if .SEO.Locale}}<meta property="og:locale" content="{{.SEO.Locale}}">
+{{end}}{{if eq .SEO.Type "article"}}{{if .SEO.PublishedTime}}<meta property="article:published_time" content="{{.SEO.PublishedTime}}">
+{{end}}{{if .SEO.Author}}<meta property="article:author" content="{{.SEO.Author}}">
+{{end}}{{range .SEO.Tags}}<meta property="article:tag" content="{{.}}">
+{{end}}{{end}}<meta name="twitter:card" content="{{.SEO.TwitterCard}}">
+<meta name="twitter:title" content="{{.SEO.Title}}">
+{{if .SEO.Description}}<meta name="twitter:description" content="{{.SEO.Description}}">
+{{end}}{{if .SEO.Image}}<meta name="twitter:image" content="{{.SEO.Image}}">
+{{end}}{{if .SEO.TwitterSite}}<meta name="twitter:site" content="{{.SEO.TwitterSite}}">
+{{end}}{{if .SEO.TwitterCreator}}<meta name="twitter:creator" content="{{.SEO.TwitterCreator}}">
+{{end}}<link rel="icon" type="image/svg+xml" href="{{.Site.BasePath}}favicon.svg">
+<link rel="alternate icon" href="{{.Site.BasePath}}favicon.ico">
+<link rel="apple-touch-icon" href="{{.Site.BasePath}}apple-touch-icon.png">
+{{if .Site.FeedURL}}<link rel="alternate" type="application/atom+xml" title="Atom Feed" href="{{.Site.FeedURL}}">
+{{end}}<link rel="stylesheet" href="{{.Site.BasePath}}style.css">
+</head>
+<body id="top">
+<header class="site-header">
+<a class="site-title" href="{{.Site.BasePath}}">{{.Site.Title}}</a>
+</header>
+<main class="site-main">
+{{block "content" .}}
+<p class="empty">This page has no content.</p>
+{{end}}
+</main>
+<footer class="site-footer">
+<span>© <span id="year">{{.Site.Year}}</span> {{.Site.Title}}</span>
+<a class="site-footer-link" href="#top">Back to top ↑</a>
+</footer>
+<button class="to-top" id="to-top" type="button" aria-label="Back to top">↑</button>
+<script src="{{.Site.BasePath}}app.js" defer></script>
+</body>
+</html>
+{{end}}
