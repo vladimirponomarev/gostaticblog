@@ -20,7 +20,8 @@ outputDir: "./output"
 
 # Post pagination: index.html lists the newest pageSize posts. When there are
 # more, the numbered pages are written to output/posts/1.html, posts/2.html, ...
-# and linked from the list (posts/1 repeats the home page).
+# and linked from the list (posts/1 repeats the home page and its links point
+# at the home page).
 # pagination:
 #   pageSize: 6   # posts per listing page; 0 disables pagination
 

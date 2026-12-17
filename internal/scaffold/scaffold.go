@@ -148,7 +148,8 @@ outputDir: "./output"
 
 # Post pagination: index.html lists the newest pageSize posts. When there are
 # more, the numbered pages are written to output/posts/1.html, posts/2.html, ...
-# and linked from the list (posts/1 repeats the home page).
+# and linked from the list (posts/1 repeats the home page and its links point
+# at the home page).
 # pagination:
 #   pageSize: 6   # posts per listing page; 0 disables pagination
 
@@ -188,6 +189,7 @@ slug: hello-world
 draft: false
 description: "The first post on a brand-new blog."
 layout: post
+tags: go, static site
 ---
 
 This is the first post. More to come.
@@ -212,6 +214,7 @@ slug: markdown-basics
 draft: false
 description: "Headings, lists, links, quotes and tables in Markdown."
 layout: post
+tags: markdown, writing
 ---
 
 Every post is a Markdown file: write the text, and the build turns it into HTML.
@@ -243,6 +246,7 @@ slug: front-matter
 draft: false
 description: "The YAML block at the top of every post."
 layout: post
+tags: yaml, front matter
 ---
 
 Each Markdown file starts with a YAML front matter block between two --- lines.
@@ -254,7 +258,7 @@ The build reads it before rendering the body.
     slug: my-post
     draft: false
     description: "A short summary for search engines and the feed."
-    tags: ["go", "static site"]
+    tags: go, static site
     layout: post
     ---
 
@@ -264,7 +268,8 @@ The build reads it before rendering the body.
 - draft: true keeps the post out of the build;
 - description becomes the meta description, Open Graph description and Atom
   summary;
-- tags turn into article:tag tags and Atom categories;
+- tags are written comma-separated (tags: go, static site) or as a YAML list;
+  they become article:tag tags and Atom categories;
 - layout picks the template: post, page or your own templates/<name>.html.
 `
 
@@ -275,6 +280,7 @@ slug: code-blocks
 draft: false
 description: "How to show code in a post."
 layout: post
+tags: markdown, code
 ---
 
 There are two ways to show code in Markdown.
@@ -309,6 +315,7 @@ slug: templates-and-layouts
 draft: false
 description: "How templates/ overrides the default theme."
 layout: post
+tags: templates, theme
 ---
 
 The default theme is built into the binary. gostaticblog init copies it into
@@ -531,8 +538,12 @@ Front matter поста перекрывает эти значения:
     image: "covers/my-post.png"  # файл static/covers/my-post.png
     author: "Jane Doe"           # article:author
     twitter: "@janedoe"          # twitter:creator
-    tags: ["go", "ssg"]          # article:tag для каждого тега
+    tags: go, ssg                # можно через запятую; article:tag для каждого тега
     ---
+
+Теги можно писать через запятую (tags: go, ssg) или YAML-списком; пробелы вокруг
+запятых и повторяющиеся теги отбрасываются. Каждый тег становится article:tag и
+категорией Atom-ленты.
 
 og:type: website на главной и статических страницах, article на постах (там же
 article:published_time, article:author и article:tag). Картинка указывается так:
@@ -614,10 +625,12 @@ index.html показывает их все, а пронумерованных �
 --page-size=4 (0 выключает пагинацию, отрицательное значение — ошибка).
 
 Страница posts/1.html повторяет главную, поэтому её canonical указывает на "/",
-а у страниц 2..N canonical свой — на саму страницу пагинации; они же попадают в
-sitemap.xml. Черновики в пагинации не участвуют. Если слаг поста совпадает с
-номером страницы (например, posts/1), сборка остановится с ошибкой: переименуйте
-пост или измените pagination.pageSize.
+а ссылки навигации на первую страницу («1» и «← Newer» на второй странице) ведут
+на главную, а не на /posts/1.html. У страниц 2..N canonical свой — на саму
+страницу пагинации; они же попадают в sitemap.xml. Черновики в пагинации не
+участвуют. Если слаг поста совпадает с номером страницы (например, posts/1),
+сборка остановится с ошибкой: переименуйте пост или измените
+pagination.pageSize.
 
 ## Страница 404
 

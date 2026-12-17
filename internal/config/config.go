@@ -37,7 +37,7 @@ const DefaultPaginationPageSize = 6
 // PaginationConfig is the "pagination:" section of config.yaml. The listing
 // stays on index.html as long as every published post fits on one page; a
 // longer listing continues at output/posts/1.html, output/posts/2.html and so
-// on.
+// on, while links to page 1 point at the home page.
 type PaginationConfig struct {
 	// PageSize is the number of posts on one listing page. A nil pointer means
 	// the default (6); zero disables pagination and lists every post on the

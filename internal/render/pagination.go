@@ -14,7 +14,8 @@ type PageLink struct {
 	// Number is the 1-based page number shown in the link.
 	Number int
 	// URL is the site-relative address of the page, already in the site's
-	// address style ("/posts/2.html" or "/posts/2").
+	// address style ("/posts/2.html" or "/posts/2"). Page 1 points at the
+	// home page ("/" or the base path) instead of /posts/1.html.
 	URL string
 	// Current marks the page being rendered: the template shows it as text
 	// instead of a link.
@@ -40,7 +41,8 @@ type Pagination struct {
 // RenderIndexPage renders page current of total of the paginated post list.
 // Page 1 is the home page: it keeps the site title and the canonical URL of
 // the site root, so index.html and its numbered copy posts/1.html are
-// byte-identical and both point search engines at "/". Pages 2..N add a
+// byte-identical and both point search engines at "/"; pagination links to
+// page 1 also point at the home page. Pages 2..N add a
 // "Page N" title, point their canonical and og:url at themselves and carry the
 // pagination navigation. total <= 1 renders the unpaginated index, and current
 // is clamped to the valid range. Drafts are expected to be filtered out by the
@@ -104,8 +106,12 @@ func (r *Renderer) pagination(current, total int) *Pagination {
 
 // listPageURL is the site-relative address of numbered post-list page number,
 // in the site's address style: "/posts/2.html" or "/posts/2". Page 1 is the
-// same listing as the home page, but the navigation addresses it by its number.
+// home page, so its links point at the site root (or the base path) instead of
+// /posts/1.html.
 func (r *Renderer) listPageURL(number int) string {
+	if number <= 1 {
+		return r.site.BasePath
+	}
 	return r.site.BasePath + "posts/" + strconv.Itoa(number) + r.site.suffix()
 }
 

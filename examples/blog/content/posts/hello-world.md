@@ -5,6 +5,7 @@ slug: hello-world
 draft: false
 description: "The first post on a brand-new blog."
 layout: post
+tags: go, static site
 ---
 
 This is the first post. More to come.

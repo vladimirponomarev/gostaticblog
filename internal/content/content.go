@@ -30,17 +30,17 @@ const (
 
 // FrontMatter is the YAML metadata stored at the top of a Markdown file.
 type FrontMatter struct {
-	Title       string   `yaml:"title"`
-	Date        Date     `yaml:"date"`
-	Updated     Date     `yaml:"updated"`
-	Slug        string   `yaml:"slug"`
-	Draft       bool     `yaml:"draft"`
-	Description string   `yaml:"description"`
-	Author      string   `yaml:"author"`
-	Tags        []string `yaml:"tags"`
-	Image       string   `yaml:"image"`
-	Twitter     string   `yaml:"twitter"`
-	Layout      string   `yaml:"layout"`
+	Title       string `yaml:"title"`
+	Date        Date   `yaml:"date"`
+	Updated     Date   `yaml:"updated"`
+	Slug        string `yaml:"slug"`
+	Draft       bool   `yaml:"draft"`
+	Description string `yaml:"description"`
+	Author      string `yaml:"author"`
+	Tags        Tags   `yaml:"tags"`
+	Image       string `yaml:"image"`
+	Twitter     string `yaml:"twitter"`
+	Layout      string `yaml:"layout"`
 }
 
 // Date accepts the date formats commonly found in front matter:
@@ -76,6 +76,58 @@ func (d *Date) UnmarshalYAML(value *yaml.Node) error {
 		}
 	}
 	return fmt.Errorf("date: cannot parse %q, expected YYYY-MM-DD", raw)
+}
+
+// Tags is the list of tags in front matter. UnmarshalYAML accepts both the
+// YAML sequence syntax and a single comma-separated string:
+//
+//	tags: ["go", "static site"]
+//	tags: go, static site
+type Tags []string
+
+// UnmarshalYAML implements yaml.Unmarshaler.
+func (t *Tags) UnmarshalYAML(value *yaml.Node) error {
+	if value.Kind == yaml.AliasNode && value.Alias != nil {
+		value = value.Alias
+	}
+
+	var tags []string
+	switch value.Kind {
+	case yaml.ScalarNode:
+		if value.Tag != "!!null" {
+			tags = splitTags(value.Value)
+		}
+	case yaml.SequenceNode:
+		for _, item := range value.Content {
+			if item.Kind == yaml.AliasNode && item.Alias != nil {
+				item = item.Alias
+			}
+			if item.Kind != yaml.ScalarNode {
+				return fmt.Errorf("tags: expected strings, got %s", item.ShortTag())
+			}
+			if item.Tag == "!!null" {
+				continue
+			}
+			tags = append(tags, splitTags(item.Value)...)
+		}
+	default:
+		return fmt.Errorf("tags: expected a list or a comma-separated string, got %s", value.ShortTag())
+	}
+
+	*t = tags
+	return nil
+}
+
+// splitTags splits a comma-separated tag string and drops empty entries.
+func splitTags(raw string) []string {
+	parts := strings.Split(raw, ",")
+	tags := make([]string, 0, len(parts))
+	for _, part := range parts {
+		if tag := strings.TrimSpace(part); tag != "" {
+			tags = append(tags, tag)
+		}
+	}
+	return tags
 }
 
 // Post is a blog post parsed from content/posts.
@@ -269,14 +321,22 @@ func ParsePage(name string, src []byte) (*Page, error) {
 	}, nil
 }
 
-// normalizeTags trims the front matter tags and drops empty entries, so the
-// feed never emits a <category> without a term.
-func normalizeTags(tags []string) []string {
+// normalizeTags trims the front matter tags, drops empty entries and
+// duplicates, so the feed never emits a <category> without a term and the tags
+// page never lists the same post twice under one tag.
+func normalizeTags(tags Tags) []string {
 	normalized := make([]string, 0, len(tags))
+	seen := make(map[string]struct{}, len(tags))
 	for _, tag := range tags {
-		if tag = strings.TrimSpace(tag); tag != "" {
-			normalized = append(normalized, tag)
+		tag = strings.TrimSpace(tag)
+		if tag == "" {
+			continue
 		}
+		if _, ok := seen[tag]; ok {
+			continue
+		}
+		seen[tag] = struct{}{}
+		normalized = append(normalized, tag)
 	}
 	if len(normalized) == 0 {
 		return nil

@@ -5,6 +5,7 @@ slug: templates-and-layouts
 draft: false
 description: "How templates/ overrides the default theme."
 layout: post
+tags: templates, theme
 ---
 
 The default theme is built into the binary. gostaticblog init copies it into

@@ -30,10 +30,10 @@ func TestRenderIndexPageNavigation(t *testing.T) {
 		`<link rel="canonical" href="https://example.com/posts/2.html">`,
 		`<meta property="og:url" content="https://example.com/posts/2.html">`,
 		`aria-label="Pagination"`,
-		`href="/posts/1.html" rel="prev"`,
+		`href="/" rel="prev"`,
 		`href="/posts/3.html" rel="next"`,
 		`<span class="pagination-current" aria-current="page">2</span>`,
-		`<a class="pagination-link" href="/posts/1.html">1</a>`,
+		`<a class="pagination-link" href="/">1</a>`,
 		`<a class="pagination-link" href="/posts/3.html">3</a>`,
 		"Middle",
 		"Oldest",
@@ -47,6 +47,9 @@ func TestRenderIndexPageNavigation(t *testing.T) {
 	}
 	if strings.Contains(page, `<a class="pagination-link" href="/posts/2.html">`) {
 		t.Errorf("current page 2 is rendered as a link:\n%s", page)
+	}
+	if strings.Contains(page, "/posts/1.html") {
+		t.Errorf("pagination links to /posts/1.html instead of the home page:\n%s", page)
 	}
 }
 
@@ -97,7 +100,7 @@ func TestRenderIndexPageExtensionless(t *testing.T) {
 		`<link rel="canonical" href="https://example.com/blog/posts/3">`,
 		`<meta property="og:url" content="https://example.com/blog/posts/3">`,
 		`href="/blog/posts/2" rel="prev"`,
-		`<a class="pagination-link" href="/blog/posts/1">1</a>`,
+		`<a class="pagination-link" href="/blog/">1</a>`,
 		`href="/blog/posts/oldest"`,
 	} {
 		if !strings.Contains(page, want) {
@@ -109,6 +112,9 @@ func TestRenderIndexPageExtensionless(t *testing.T) {
 	}
 	if strings.Contains(page, ".html") {
 		t.Errorf("extensionless pagination still mentions .html:\n%s", page)
+	}
+	if strings.Contains(page, "/posts/1") {
+		t.Errorf("extensionless pagination links to /posts/1 instead of the home page:\n%s", page)
 	}
 }
 

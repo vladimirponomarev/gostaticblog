@@ -6,6 +6,8 @@ your content repository.
 
 - **Markdown in, HTML out.** Posts and pages live in `content/` as `.md` files with a
   YAML front matter block.
+- **Tags out of the box.** Add `tags: go, static site` (or a YAML list) to a post and
+  the build fills `article:tag` and Atom categories.
 - **Built-in theme.** The default templates and `style.css` / `app.js` are compiled
   into the binary, so a blog without template files on disk still builds.
 - **Editable theme with per-file fallback.** `init` copies the theme into `templates/`
@@ -214,7 +216,7 @@ slug: hello-world
 draft: false
 description: "The first post on a brand-new blog."
 author: "Jane Doe"
-tags: ["go", "static site"]
+tags: go, static site          # comma-separated; a YAML list works too
 image: "covers/hello-world.png"
 twitter: "@janedoe"
 layout: post
@@ -232,7 +234,7 @@ layout: post
 | `draft` | posts | `true` posts are parsed but never rendered, never listed and never syndicated. |
 | `description` | posts, pages | Shown under the post title, used as the feed `<summary>` and as `meta description`, `og:description`, `twitter:description`. |
 | `author` | posts | Feed author and `article:author`; falls back to `feed.author`, then `siteTitle` in the feed. |
-| `tags` | posts | One `<category term="...">` in the feed and one `article:tag` per tag. |
+| `tags` | posts | Comma-separated (`tags: go, static site`) or a YAML list (`tags: ["go", "static site"]`). One `<category term="...">` in the feed and one `article:tag` per tag. |
 | `image` | posts, pages | `og:image` / `twitter:image`: a file in `static/` (`covers/x.png`), a site-absolute path or an absolute URL. Overrides `seo.image`. |
 | `twitter` | posts, pages | `twitter:creator`; a missing `@` is added. Overrides `seo.twitter.creator`. |
 | `layout` | posts, pages | Template name; defaults to `post` / `page`. |
@@ -276,7 +278,9 @@ output/posts/3.html      page 3 (the rest)
 
 Every listing page carries the same navigation below the posts — `← Newer`, the
 numbers `1 2 3`, `Older →` — with links in the site's address style, so with
-`urls.extensionless: true` they point at `/posts/2` instead of `/posts/2.html`. The
+`urls.extensionless: true` they point at `/posts/2` instead of `/posts/2.html`. Page 1
+is the home page, so the `1` link and the `← Newer` link on page 2 point at `/` (or the
+base path of a sub-path deployment), never at `/posts/1.html`. The
 current page is rendered as text with `aria-current="page"`, and the neighbours get
 `rel="prev"` / `rel="next"` links. Titles of pages 2..N are `Page 2`, `Page 3`, ...;
 page 1 keeps the site title.
@@ -290,9 +294,10 @@ Canonical URLs follow the same rules as everywhere else:
 | listing page 2..N, extensionless | `posts/<N>.html` | `<baseURL>/posts/<N>` |
 
 `posts/1.html` repeats the home page byte for byte, so its canonical points at
-`<baseURL>/` instead of competing with it; pages 2..N are canonical to themselves and
-are listed in `sitemap.xml` (page 1 is already there as the home page). The Atom feed
-is not paginated: it keeps the newest `feed.limit` posts.
+`<baseURL>/` instead of competing with it; the pagination navigation links to page 1
+through the home page, so `/posts/1.html` is never linked. Pages 2..N are canonical to
+themselves and are listed in `sitemap.xml` (page 1 is already there as the home page).
+The Atom feed is not paginated: it keeps the newest `feed.limit` posts.
 
 Drafts never count towards pagination. Pagination pages live next to the posts, so a
 post whose slug is a page number (`1`, `2`, ...) would fight for the same file: the
@@ -1061,3 +1066,7 @@ Release builds can stamp the version:
 ```sh
 go build -ldflags "-X main.version=v1.0.0" ./cmd/gostaticblog
 ```
+
+Without `-ldflags`, `gostaticblog --version` uses the module version recorded by
+`go install` and falls back to the current release version (`v0.1.0`) for source builds,
+never to a development placeholder.

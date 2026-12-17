@@ -172,6 +172,69 @@ Body
 	}
 }
 
+func TestParsePostCommaSeparatedTags(t *testing.T) {
+	post, err := ParsePost("tags.md", []byte(`---
+title: "Tags"
+tags: go, static site, web, dev, go, ,
+---
+
+Body
+`))
+	if err != nil {
+		t.Fatalf("ParsePost: %v", err)
+	}
+
+	want := []string{"go", "static site", "web", "dev"}
+	if len(post.Tags) != len(want) {
+		t.Fatalf("Tags = %v, want %v", post.Tags, want)
+	}
+	for i, tag := range want {
+		if post.Tags[i] != tag {
+			t.Errorf("Tags[%d] = %q, want %q", i, post.Tags[i], tag)
+		}
+	}
+}
+
+func TestParsePostQuotedCommaSeparatedTags(t *testing.T) {
+	post, err := ParsePost("quoted-tags.md", []byte("---\ntitle: Quoted tags\ntags: \"go, static site\"\n---\nBody\n"))
+	if err != nil {
+		t.Fatalf("ParsePost: %v", err)
+	}
+
+	want := []string{"go", "static site"}
+	if len(post.Tags) != len(want) || post.Tags[0] != want[0] || post.Tags[1] != want[1] {
+		t.Errorf("Tags = %v, want %v", post.Tags, want)
+	}
+}
+
+func TestParsePostTagsMissing(t *testing.T) {
+	post, err := ParsePost("no-tags.md", []byte("---\ntitle: No tags\ntags:\n---\nBody\n"))
+	if err != nil {
+		t.Fatalf("ParsePost: %v", err)
+	}
+	if post.Tags != nil {
+		t.Errorf("Tags = %v, want nil", post.Tags)
+	}
+
+	post, err = ParsePost("empty-tags.md", []byte("---\ntitle: Empty tags\ntags: []\n---\nBody\n"))
+	if err != nil {
+		t.Fatalf("ParsePost: %v", err)
+	}
+	if post.Tags != nil {
+		t.Errorf("Tags = %v, want nil", post.Tags)
+	}
+}
+
+func TestParsePostRejectsNonStringTags(t *testing.T) {
+	_, err := ParsePost("bad-tags.md", []byte("---\ntitle: Bad tags\ntags:\n  - [nested]\n---\nBody\n"))
+	if err == nil {
+		t.Fatal("expected an error for non-string tags")
+	}
+	if !strings.Contains(err.Error(), "tags") {
+		t.Errorf("error = %v, want it to mention tags", err)
+	}
+}
+
 func TestParsePostSEOfields(t *testing.T) {
 	post, err := ParsePost("seo-post.md", []byte(`---
 title: "SEO Post"

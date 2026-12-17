@@ -116,6 +116,9 @@ func TestInitCreatesHelloWorldProject(t *testing.T) {
 	if !strings.Contains(posts[0].HTML, "This is the first post") {
 		t.Errorf("generated post body = %q", posts[0].HTML)
 	}
+	if got := strings.Join(posts[0].Tags, ","); got != "go,static site" {
+		t.Errorf("generated hello-world tags = %q, want the comma-separated tags [go static site]", got)
+	}
 
 	pages, err := content.LoadPages(filepath.Join(dir, "content", "pages"))
 	if err != nil {

@@ -98,14 +98,16 @@ func TestBuildPaginatesPostsWithDefaultPageSize(t *testing.T) {
 		"Post 1",
 		"<title>Page 2 · My Blog</title>",
 		"href=https://example.com/posts/2.html",
-		"rel=prev",
-		"href=/posts/1.html",
+		"href=/ rel=prev",
 		"rel=next",
 		"href=/posts/3.html",
 	} {
 		if !strings.Contains(page2, want) {
 			t.Errorf("posts/2.html missing %q:\n%s", want, page2)
 		}
+	}
+	if strings.Contains(page2, "/posts/1.html") {
+		t.Errorf("posts/2.html links to /posts/1.html instead of the home page:\n%s", page2)
 	}
 	if strings.Contains(page2, "Hello, world") {
 		t.Errorf("posts/2.html lists a post from page 1:\n%s", page2)
@@ -270,11 +272,14 @@ func TestBuildPaginationExtensionless(t *testing.T) {
 	page2 := readGenerated(t, dir, "posts/2.html")
 	for _, want := range []string{
 		"href=https://example.com/posts/2",
-		"href=/posts/1",
+		"href=/ rel=prev",
 	} {
 		if !strings.Contains(page2, want) {
 			t.Errorf("posts/2.html missing %q:\n%s", want, page2)
 		}
+	}
+	if strings.Contains(page2, "/posts/1") {
+		t.Errorf("extensionless pagination page links to /posts/1 instead of the home page:\n%s", page2)
 	}
 	if strings.Contains(page2, ".html") {
 		t.Errorf("extensionless pagination page still mentions .html:\n%s", page2)

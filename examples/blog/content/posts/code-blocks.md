@@ -5,6 +5,7 @@ slug: code-blocks
 draft: false
 description: "How to show code in a post."
 layout: post
+tags: markdown, code
 ---
 
 There are two ways to show code in Markdown.

@@ -5,6 +5,7 @@ slug: front-matter
 draft: false
 description: "The YAML block at the top of every post."
 layout: post
+tags: yaml, front matter
 ---
 
 Each Markdown file starts with a YAML front matter block between two --- lines.
@@ -16,7 +17,7 @@ The build reads it before rendering the body.
     slug: my-post
     draft: false
     description: "A short summary for search engines and the feed."
-    tags: ["go", "static site"]
+    tags: go, static site
     layout: post
     ---
 
@@ -26,5 +27,6 @@ The build reads it before rendering the body.
 - draft: true keeps the post out of the build;
 - description becomes the meta description, Open Graph description and Atom
   summary;
-- tags turn into article:tag tags and Atom categories;
+- tags are written comma-separated (tags: go, static site) or as a YAML list;
+  they become article:tag tags and Atom categories;
 - layout picks the template: post, page or your own templates/<name>.html.

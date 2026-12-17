@@ -165,10 +165,16 @@ func TestBuildAddsOpenGraphToEveryPage(t *testing.T) {
 		t.Errorf("article:published_time is not RFC 3339: %v", err)
 	}
 	wantNoMeta(t, post, "article:author")
-	wantNoMeta(t, post, "article:tag")
+	if got := metaValues(t, post, "article:tag"); !reflect.DeepEqual(got, []string{"go", "static site"}) {
+		t.Errorf("article:tag = %v, want [go static site]", got)
+	}
 	if got := canonicalHref(t, post); got != "https://example.com/posts/hello-world.html" {
 		t.Errorf("canonical = %q", got)
 	}
+
+	// A post without tags emits no article:tag.
+	untagged := readOutputFile(t, dir, "posts/drafts-and-publishing.html")
+	wantNoMeta(t, untagged, "article:tag")
 
 	about := readOutputFile(t, dir, "about.html")
 	wantMeta(t, about, "og:type", "website")

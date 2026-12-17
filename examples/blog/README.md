@@ -142,8 +142,11 @@ Post front matter overrides these values:
     image: "covers/my-post.png"  # file static/covers/my-post.png
     author: "Jane Doe"           # article:author
     twitter: "@janedoe"          # twitter:creator
-    tags: ["go", "ssg"]          # article:tag for every tag
+    tags: go, ssg                # comma-separated; also article:tag
     ---
+
+Tags may be comma-separated (`tags: go, ssg`) or a YAML list; spaces around commas and
+duplicate tags are dropped. Each tag becomes an `article:tag` and an Atom `<category>`.
 
 `og:type` is `website` on the home page and static pages and `article` on posts (which
 also carry article:published_time, article:author and article:tag). An image is
@@ -226,11 +229,12 @@ For a one-off build the number can be overridden with a flag:
 `gostaticblog build --page-size=4` (0 disables pagination, a negative value is an
 error).
 
-`posts/1.html` repeats the home page, so its canonical points to `/`, while pages 2..N
-are canonical to themselves — each pagination page — and are listed in sitemap.xml.
-Drafts do not participate in pagination. If a post slug matches a page number (for
-example `posts/1`), the build stops with an error: rename the post or change
-`pagination.pageSize`.
+`posts/1.html` repeats the home page, so its canonical points to `/`, and the `1` and
+`← Newer` links on page 2 point at `/` (or the base path), never at `/posts/1.html`.
+Pages 2..N are canonical to themselves — each pagination page — and are listed in
+sitemap.xml. Drafts do not participate in pagination. If a post slug matches a page
+number (for example `posts/1`), the build stops with an error: rename the post or
+change `pagination.pageSize`.
 
 ## 404 page
 

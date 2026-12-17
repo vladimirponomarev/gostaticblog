@@ -5,6 +5,7 @@ slug: markdown-basics
 draft: false
 description: "Headings, lists, links, quotes and tables in Markdown."
 layout: post
+tags: markdown, writing
 ---
 
 Every post is a Markdown file: write the text, and the build turns it into HTML.

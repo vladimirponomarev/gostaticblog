@@ -8,13 +8,19 @@ import (
 	"io"
 	"os"
 	"runtime"
+	"runtime/debug"
 
 	"github.com/vladimirponomarev/gostaticblog/internal/scaffold"
 )
 
 // version is set at release time with
-// -ldflags "-X main.version=v1.0.0".
-var version = "dev"
+// -ldflags "-X main.version=v1.0.0". When empty, buildVersion uses the
+// module version recorded by go install and falls back to defaultVersion.
+var version string
+
+// defaultVersion is reported by builds from a source checkout, which carry no
+// module version in their build info.
+const defaultVersion = "v0.1.0"
 
 const usageText = `gostaticblog — a minimal static blog generator.
 
@@ -46,7 +52,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 		fmt.Fprint(stdout, usageText)
 		return nil
 	case "version", "-v", "--version":
-		fmt.Fprintf(stdout, "gostaticblog %s (%s %s/%s)\n", version, runtime.Version(), runtime.GOOS, runtime.GOARCH)
+		fmt.Fprintf(stdout, "gostaticblog %s (%s %s/%s)\n", buildVersion(), runtime.Version(), runtime.GOOS, runtime.GOARCH)
 		return nil
 	case "init":
 		return runInit(args[1:], stdout)
@@ -57,6 +63,18 @@ func run(args []string, stdout, stderr io.Writer) error {
 	default:
 		return fmt.Errorf("unknown command %q (run \"gostaticblog help\")", args[0])
 	}
+}
+
+func buildVersion() string {
+	if version != "" {
+		return version
+	}
+	if info, ok := debug.ReadBuildInfo(); ok {
+		if v := info.Main.Version; v != "" && v != "(devel)" {
+			return v
+		}
+	}
+	return defaultVersion
 }
 
 func runInit(args []string, stdout io.Writer) error {

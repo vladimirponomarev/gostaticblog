@@ -41,9 +41,23 @@ func TestRunVersion(t *testing.T) {
 		if err := run([]string{arg}, &stdout, &stderr); err != nil {
 			t.Fatalf("run(%q): %v", arg, err)
 		}
-		if !strings.Contains(stdout.String(), "gostaticblog") {
-			t.Errorf("run(%q) output = %q", arg, stdout.String())
+		out := stdout.String()
+		if !strings.Contains(out, "gostaticblog "+defaultVersion+" ") {
+			t.Errorf("run(%q) output = %q, want version %s", arg, out, defaultVersion)
 		}
+		if strings.Contains(out, " dev ") {
+			t.Errorf("run(%q) output = %q, must not report dev", arg, out)
+		}
+	}
+}
+
+func TestBuildVersionOverride(t *testing.T) {
+	previous := version
+	t.Cleanup(func() { version = previous })
+	version = "v9.9.9"
+
+	if got := buildVersion(); got != "v9.9.9" {
+		t.Errorf("buildVersion() = %q, want v9.9.9", got)
 	}
 }
 
