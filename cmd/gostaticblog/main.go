@@ -20,7 +20,7 @@ var version string
 
 // defaultVersion is reported by builds from a source checkout, which carry no
 // module version in their build info.
-const defaultVersion = "v0.1.0"
+const defaultVersion = "v0.2.0"
 
 const usageText = `gostaticblog — a minimal static blog generator.
 

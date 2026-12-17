@@ -468,5 +468,5 @@ Things worth knowing:
 
 The version is pinned by the installation:
 
-    go install github.com/vladimirponomarev/gostaticblog/cmd/gostaticblog@v0.1.0
+    go install github.com/vladimirponomarev/gostaticblog/cmd/gostaticblog@v0.2.0
 

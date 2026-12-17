@@ -42,7 +42,7 @@ your content repository.
 ## Installation
 
 ```sh
-go install github.com/vladimirponomarev/gostaticblog/cmd/gostaticblog@v0.1.0
+go install github.com/vladimirponomarev/gostaticblog/cmd/gostaticblog@v0.2.0
 ```
 
 Requires Go 1.27 or newer (`go.mod` pins `go 1.27`). `gostaticblog --version` prints
@@ -1068,5 +1068,5 @@ go build -ldflags "-X main.version=v1.0.0" ./cmd/gostaticblog
 ```
 
 Without `-ldflags`, `gostaticblog --version` uses the module version recorded by
-`go install` and falls back to the current release version (`v0.1.0`) for source builds,
+`go install` and falls back to the current release version (`v0.2.0`) for source builds,
 never to a development placeholder.
