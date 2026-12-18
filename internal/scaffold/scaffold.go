@@ -242,6 +242,7 @@ can be linked directly.
 const frontMatterPost = `---
 title: "Front matter"
 date: 2020-01-05
+updated: 2020-01-07
 slug: front-matter
 draft: false
 description: "The YAML block at the top of every post."
@@ -255,6 +256,7 @@ The build reads it before rendering the body.
     ---
     title: "My post"
     date: 2024-01-15
+    updated: 2024-02-20
     slug: my-post
     draft: false
     description: "A short summary for search engines and the feed."
@@ -263,7 +265,11 @@ The build reads it before rendering the body.
     ---
 
 - title is the page heading and the title of the page;
-- date orders the posts: the newest published post comes first;
+- date is the publication date: it orders the posts and is shown on the post
+  page and in the list;
+- updated is the modification date: when set, the page and the list show an
+  Updated line, and article:modified_time and the Atom feed use it; without it
+  date is used;
 - slug names the output file posts/<slug>.html;
 - draft: true keeps the post out of the build;
 - description becomes the meta description, Open Graph description and Atom
@@ -501,7 +507,9 @@ Pre-compressed файлы не уменьшают репозиторий, но �
 сверху. У каждой записи стабильный id (baseURL/posts/<slug>.html), даты в RFC
 3339, экранированный HTML в <content type="html"> и <summary>: description из
 front matter либо первые ~200 символов текста без HTML. Поля front matter
-updated, author и tags тоже учитываются — tags превращаются в <category term>.
+updated, author и tags тоже учитываются: updated становится <updated> записи
+(без него берётся date), author — именем автора, tags превращаются
+в <category term>.
 
 Ленту стоит проверить на https://validator.w3.org/feed/ и в читалке (Feedly,
 Miniflux, Inoreader). Генерируется только Atom: это современный стандарт со
@@ -534,6 +542,8 @@ Front matter поста перекрывает эти значения:
 
     ---
     title: "Мой пост"
+    date: 2024-05-06             # дата публикации: сортировка и article:published_time
+    updated: 2024-06-07          # дата обновления: строка Updated и article:modified_time
     description: "О чём пост — уходит в meta description, OG и <summary> ленты."
     image: "covers/my-post.png"  # файл static/covers/my-post.png
     author: "Jane Doe"           # article:author
@@ -545,8 +555,14 @@ Front matter поста перекрывает эти значения:
 запятых и повторяющиеся теги отбрасываются. Каждый тег становится article:tag и
 категорией Atom-ленты.
 
+Дата публикации (date) выводится на странице и в списке; если указана дата
+обновления (updated), на странице и в списке появляется строка Updated. В
+машиночитаемых данных updated попадает в article:modified_time и <updated> ленты,
+а без него используется date.
+
 og:type: website на главной и статических страницах, article на постах (там же
-article:published_time, article:author и article:tag). Картинка указывается так:
+article:published_time, article:modified_time, article:author и article:tag).
+Картинка указывается так:
 covers/og.png — это файл static/covers/og.png (статические файлы отдаются из корня
 сайта, поэтому URL — /covers/og.png); /og.png — путь от корня домена; https:// URL
 используется как есть. Префикс /static/ в URL не входит: пишите og.png, а не

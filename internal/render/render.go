@@ -105,7 +105,7 @@ func (r *Renderer) RenderIndex(w io.Writer, posts []*content.Post) error {
 
 // RenderPost renders a single post with its "post" layout (unless the front
 // matter selected another one). The page is described as an Open Graph
-// "article" with its publication time, author and tags.
+// "article" with its publication and modification times, author and tags.
 func (r *Renderer) RenderPost(w io.Writer, post *content.Post) error {
 	layout := layoutOrDefault(post.Layout, PostLayout)
 	seo := r.seoFor(TypeArticle, post.Title, post.Description, post.Image, post.Twitter,
@@ -113,12 +113,15 @@ func (r *Renderer) RenderPost(w io.Writer, post *content.Post) error {
 	if !post.Date.IsZero() {
 		seo.PublishedTime = post.Date.Format(time.RFC3339)
 	}
+	if modified := post.UpdatedAt(); !modified.IsZero() {
+		seo.ModifiedTime = modified.Format(time.RFC3339)
+	}
 	seo.Author = strings.TrimSpace(post.Author)
 	seo.Tags = post.Tags
 
 	return r.Render(w, layout, Context{
 		Site:    r.site,
-		Page:    r.pageInfo(post.Title, post.Description, post.Slug, layout, post.Date, true),
+		Page:    r.pageInfo(post.Title, post.Description, post.Slug, layout, post.Date, post.Updated, true, post.Tags),
 		SEO:     seo,
 		Content: template.HTML(post.HTML),
 	})
@@ -130,7 +133,7 @@ func (r *Renderer) RenderPage(w io.Writer, page *content.Page) error {
 	layout := layoutOrDefault(page.Layout, PageLayout)
 	return r.Render(w, layout, Context{
 		Site: r.site,
-		Page: r.pageInfo(page.Title, page.Description, page.Slug, layout, time.Time{}, false),
+		Page: r.pageInfo(page.Title, page.Description, page.Slug, layout, time.Time{}, time.Time{}, false, nil),
 		SEO: r.seoFor(TypeWebsite, page.Title, page.Description, page.Image, page.Twitter,
 			r.site.canonical(siteurl.Page, page.Slug)),
 		Content: template.HTML(page.HTML),

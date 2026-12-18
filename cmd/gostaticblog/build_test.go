@@ -155,6 +155,15 @@ func TestBuildScaffoldedSite(t *testing.T) {
 		}
 	}
 
+	// The scaffolded front matter post carries an updated date, so the default
+	// theme demonstrates both timestamps on a fresh project.
+	frontMatter := readOutputFile(t, dir, "posts/front-matter.html")
+	for _, want := range []string{"class=post-updated", "datetime=2020-01-07", "Updated January 7, 2020"} {
+		if !strings.Contains(frontMatter, want) {
+			t.Errorf("posts/front-matter.html missing %q:\n%s", want, frontMatter)
+		}
+	}
+
 	about := readOutputFile(t, dir, "about.html")
 	for _, want := range []string{"About", "class=page-content"} {
 		if !strings.Contains(about, want) {

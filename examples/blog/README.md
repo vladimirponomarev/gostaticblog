@@ -105,7 +105,9 @@ Only published posts reach the feed (`draft: true` is skipped), newest first. Ev
 entry has a stable id (`baseURL/posts/<slug>.html`), dates in RFC 3339, escaped HTML in
 `<content type="html">` and `<summary>`: the `description` from the front matter or the
 first ~200 characters of text without HTML. The front matter fields `updated`, `author`
-and `tags` are honoured too — tags become `<category term>` elements.
+and `tags` are honoured too — `updated` becomes the entry `<updated>` (falling back to
+`date`) and is shown as an `Updated ...` line on the post page, while tags become
+`<category term>` elements.
 
 Validate the feed at https://validator.w3.org/feed/ and in a reader (Feedly, Miniflux,
 Inoreader). Only Atom is generated: it is the modern standard with a strict
@@ -149,7 +151,9 @@ Tags may be comma-separated (`tags: go, ssg`) or a YAML list; spaces around comm
 duplicate tags are dropped. Each tag becomes an `article:tag` and an Atom `<category>`.
 
 `og:type` is `website` on the home page and static pages and `article` on posts (which
-also carry article:published_time, article:author and article:tag). An image is
+also carry `article:published_time`, `article:modified_time` (from `updated`, falling
+back to `date`), `article:author` and `article:tag`). When `updated` is set, the post
+page and the list show an `Updated ...` line. An image is
 specified like this: `covers/og.png` is the file `static/covers/og.png` (static files
 are served from the site root, so the URL is `/covers/og.png`); `/og.png` is a path from
 the domain root; an `https://` URL is used as is. The `/static/` prefix is not part of

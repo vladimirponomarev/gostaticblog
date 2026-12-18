@@ -169,6 +169,7 @@ func TestRenderPostOpenGraph(t *testing.T) {
 		Twitter:     "janedoe",
 		Tags:        []string{"go", "ssg"},
 		Date:        time.Date(2024, time.January, 15, 10, 30, 0, 0, time.UTC),
+		Updated:     time.Date(2024, time.February, 20, 12, 0, 0, 0, time.UTC),
 		Layout:      content.DefaultPostLayout,
 		HTML:        "<p>Body</p>\n",
 	}
@@ -184,6 +185,7 @@ func TestRenderPostOpenGraph(t *testing.T) {
 		`<meta property="og:image" content="https://example.com/blog/covers/hello.png">`,
 		`<meta property="og:locale" content="en_US">`,
 		`<meta property="article:published_time" content="2024-01-15T10:30:00Z">`,
+		`<meta property="article:modified_time" content="2024-02-20T12:00:00Z">`,
 		`<meta property="article:author" content="Jane Doe">`,
 		`<meta property="article:tag" content="go">`,
 		`<meta property="article:tag" content="ssg">`,
@@ -202,6 +204,23 @@ func TestRenderPostOpenGraph(t *testing.T) {
 	}
 	if got := strings.Count(page, `property="article:tag"`); got != 2 {
 		t.Errorf("article:tag appears %d times, want one per tag (2)", got)
+	}
+}
+
+func TestRenderPostModifiedTimeFallsBackToPublished(t *testing.T) {
+	renderer := newSEORenderer(t, "https://example.com", SEOInfo{})
+	post := &content.Post{
+		Title: "Hello",
+		Slug:  "hello",
+		Date:  time.Date(2024, time.January, 15, 10, 30, 0, 0, time.UTC),
+		HTML:  "<p>Body</p>\n",
+	}
+
+	page := renderToString(t, func(w *strings.Builder) error { return renderer.RenderPost(w, post) })
+
+	want := `<meta property="article:modified_time" content="2024-01-15T10:30:00Z">`
+	if !strings.Contains(page, want) {
+		t.Errorf("post output missing %q:\n%s", want, page)
 	}
 }
 
@@ -226,9 +245,9 @@ func TestRenderPostSEOFallsBackToSiteDefaults(t *testing.T) {
 			t.Errorf("post output missing %q:\n%s", want, page)
 		}
 	}
-	// An undated post has no article:published_time, and without tags there
-	// is no article:tag.
-	for _, unwanted := range []string{"article:published_time", "article:tag", "article:author"} {
+	// An undated post has no article:published_time or modified_time, and
+	// without tags there is no article:tag.
+	for _, unwanted := range []string{"article:published_time", "article:modified_time", "article:tag", "article:author"} {
 		if strings.Contains(page, unwanted) {
 			t.Errorf("post output contains %q:\n%s", unwanted, page)
 		}
@@ -277,7 +296,7 @@ func TestRenderPageOpenGraph(t *testing.T) {
 			t.Errorf("page output missing %q:\n%s", want, about)
 		}
 	}
-	for _, unwanted := range []string{"article:published_time", "article:author", "article:tag"} {
+	for _, unwanted := range []string{"article:published_time", "article:modified_time", "article:author", "article:tag"} {
 		if strings.Contains(about, unwanted) {
 			t.Errorf("page output contains %q:\n%s", unwanted, about)
 		}

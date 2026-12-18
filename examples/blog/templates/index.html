@@ -6,6 +6,7 @@
 <li class="post-item">
 <a class="post-link" href="{{.URL}}">{{if .Title}}{{.Title}}{{else}}Untitled{{end}}</a>
 {{if .Date}}<time class="post-date" datetime="{{.DateISO}}">{{.Date}}</time>{{end}}
+{{if .Updated}}<time class="post-updated" datetime="{{.UpdatedISO}}">Updated {{.Updated}}</time>{{end}}
 {{if .Description}}<p class="post-description">{{.Description}}</p>{{end}}
 </li>
 {{end}}

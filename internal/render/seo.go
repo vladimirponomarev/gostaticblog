@@ -37,6 +37,9 @@ type SEO struct {
 	Locale string
 	// PublishedTime is article:published_time in RFC 3339, for posts with a date.
 	PublishedTime string
+	// ModifiedTime is article:modified_time in RFC 3339, for posts with a
+	// publication or update date: "updated" falls back to "date".
+	ModifiedTime string
 	// Author is article:author, for posts with an author.
 	Author string
 	// Tags become one article:tag per entry.

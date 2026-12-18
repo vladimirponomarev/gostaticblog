@@ -15,6 +15,7 @@
 {{end}}{{if .SEO.Image}}<meta property="og:image" content="{{.SEO.Image}}">
 {{end}}{{if .SEO.Locale}}<meta property="og:locale" content="{{.SEO.Locale}}">
 {{end}}{{if eq .SEO.Type "article"}}{{if .SEO.PublishedTime}}<meta property="article:published_time" content="{{.SEO.PublishedTime}}">
+{{end}}{{if .SEO.ModifiedTime}}<meta property="article:modified_time" content="{{.SEO.ModifiedTime}}">
 {{end}}{{if .SEO.Author}}<meta property="article:author" content="{{.SEO.Author}}">
 {{end}}{{range .SEO.Tags}}<meta property="article:tag" content="{{.}}">
 {{end}}{{end}}<meta name="twitter:card" content="{{.SEO.TwitterCard}}">

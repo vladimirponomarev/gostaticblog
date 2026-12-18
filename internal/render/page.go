@@ -15,9 +15,12 @@ type PageInfo struct {
 	Slug        string
 	Layout      string
 	URL         string
-	Date        string // human readable, empty when the document has no date
-	DateISO     string // YYYY-MM-DD, empty when the document has no date
+	Date        string // publication date, human readable; empty when the document has no date
+	DateISO     string // publication date, YYYY-MM-DD; empty when the document has no date
+	Updated     string // update date, human readable; empty when "updated" is not set
+	UpdatedISO  string // update date, YYYY-MM-DD; empty when "updated" is not set
 	IsPost      bool
+	Tags        []string // front matter tags in the order written; empty on pages
 }
 
 // PostSummary is one entry of the post list rendered by the index template.
@@ -27,6 +30,9 @@ type PostSummary struct {
 	URL         string
 	Date        string
 	DateISO     string
+	Updated     string
+	UpdatedISO  string
+	Tags        []string // front matter tags in the order written
 }
 
 // Context is the value passed to templates. It exposes exactly the fields the
@@ -62,10 +68,16 @@ func (r *Renderer) postSummary(post *content.Post) PostSummary {
 		URL:         r.postURL(post.Slug),
 		Date:        formatDate(post.Date),
 		DateISO:     isoDate(post.Date),
+		Updated:     formatDate(post.Updated),
+		UpdatedISO:  isoDate(post.Updated),
+		Tags:        post.Tags,
 	}
 }
 
-func (r *Renderer) pageInfo(title, description, slug, layout string, date time.Time, isPost bool) PageInfo {
+// pageInfo describes the document being rendered; date is the publication date,
+// updated the optional modification date, and tags the front matter tags of a
+// post (nil for pages, which have no tags).
+func (r *Renderer) pageInfo(title, description, slug, layout string, date, updated time.Time, isPost bool, tags []string) PageInfo {
 	pageURL := r.pageURL(slug)
 	if isPost {
 		pageURL = r.postURL(slug)
@@ -78,7 +90,10 @@ func (r *Renderer) pageInfo(title, description, slug, layout string, date time.T
 		URL:         pageURL,
 		Date:        formatDate(date),
 		DateISO:     isoDate(date),
+		Updated:     formatDate(updated),
+		UpdatedISO:  isoDate(updated),
 		IsPost:      isPost,
+		Tags:        tags,
 	}
 }
 

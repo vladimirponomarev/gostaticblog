@@ -147,8 +147,9 @@ type Post struct {
 	SourcePath  string
 }
 
-// UpdatedAt returns the modification time shown in the Atom feed: the
-// "updated" front matter key when present, otherwise the publication date.
+// UpdatedAt returns the modification time used in machine-readable output
+// (Atom <updated>, Open Graph article:modified_time): the "updated" front
+// matter key when present, otherwise the publication date.
 func (p *Post) UpdatedAt() time.Time {
 	if !p.Updated.IsZero() {
 		return p.Updated

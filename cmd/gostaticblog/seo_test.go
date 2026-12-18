@@ -149,6 +149,7 @@ func TestBuildAddsOpenGraphToEveryPage(t *testing.T) {
 	wantNoMeta(t, index, "og:locale")
 	wantNoMeta(t, index, "twitter:site")
 	wantNoMeta(t, index, "article:published_time")
+	wantNoMeta(t, index, "article:modified_time")
 	if got := canonicalHref(t, index); got != "https://example.com/" {
 		t.Errorf("canonical = %q", got)
 	}
@@ -161,8 +162,16 @@ func TestBuildAddsOpenGraphToEveryPage(t *testing.T) {
 	wantMeta(t, post, "og:description", "The first post on a brand-new blog.")
 	wantMeta(t, post, "description", "The first post on a brand-new blog.")
 	wantMeta(t, post, "twitter:description", "The first post on a brand-new blog.")
-	if _, err := time.Parse(time.RFC3339, metaValue(t, post, "article:published_time")); err != nil {
+	published := metaValue(t, post, "article:published_time")
+	if _, err := time.Parse(time.RFC3339, published); err != nil {
 		t.Errorf("article:published_time is not RFC 3339: %v", err)
+	}
+	modified := metaValue(t, post, "article:modified_time")
+	if _, err := time.Parse(time.RFC3339, modified); err != nil {
+		t.Errorf("article:modified_time is not RFC 3339: %v", err)
+	}
+	if modified != published {
+		t.Errorf("article:modified_time = %q, want the publication date %q when updated is not set", modified, published)
 	}
 	wantNoMeta(t, post, "article:author")
 	if got := metaValues(t, post, "article:tag"); !reflect.DeepEqual(got, []string{"go", "static site"}) {
@@ -181,6 +190,7 @@ func TestBuildAddsOpenGraphToEveryPage(t *testing.T) {
 	wantMeta(t, about, "og:title", "About")
 	wantMeta(t, about, "og:url", "https://example.com/about.html")
 	wantNoMeta(t, about, "article:published_time")
+	wantNoMeta(t, about, "article:modified_time")
 	wantNoMeta(t, about, "article:author")
 	wantNoMeta(t, about, "description")
 	if got := canonicalHref(t, about); got != "https://example.com/about.html" {
@@ -254,6 +264,7 @@ func TestBuildFrontMatterOverridesSEO(t *testing.T) {
 	writeSiteFile(t, filepath.Join(dir, "content", "posts", "rich.md"), `---
 title: "Rich & <Post>"
 date: 2024-05-06
+updated: 2024-06-07
 slug: rich
 description: "Post description."
 image: "covers/rich.png"
@@ -280,6 +291,7 @@ Body.
 	wantMeta(t, post, "twitter:creator", "@janedoe")
 	wantMeta(t, post, "article:author", "Jane Doe")
 	wantMeta(t, post, "article:published_time", "2024-05-06T00:00:00Z")
+	wantMeta(t, post, "article:modified_time", "2024-06-07T00:00:00Z")
 	if got := metaValues(t, post, "article:tag"); !reflect.DeepEqual(got, []string{"go", "ssg"}) {
 		t.Errorf("article:tag = %v, want [go ssg]", got)
 	}
@@ -289,6 +301,43 @@ Body.
 	// wantMeta calls above) and the text stays escaped.
 	if !strings.Contains(post, "&lt;Post>") {
 		t.Errorf("escaped title is missing from the document:\n%s", post)
+	}
+}
+
+func TestBuildRendersPostDates(t *testing.T) {
+	dir := scaffoldBlog(t)
+	writeSiteFile(t, filepath.Join(dir, "content", "posts", "dated.md"), `---
+title: "Dated post"
+date: 2024-05-06
+updated: 2024-06-07
+slug: dated
+---
+
+Body.
+`)
+
+	if _, err := build.Site(testConfig(dir), build.Options{}); err != nil {
+		t.Fatalf("build.Site: %v", err)
+	}
+
+	post := readOutputFile(t, dir, "posts/dated.html")
+	for _, want := range []string{
+		`<time class="post-date" datetime="2024-05-06">May 6, 2024</time>`,
+		`<time class="post-updated" datetime="2024-06-07">Updated June 7, 2024</time>`,
+	} {
+		if !strings.Contains(post, want) {
+			t.Errorf("posts/dated.html missing %q:\n%s", want, post)
+		}
+	}
+
+	index := readOutputFile(t, dir, "index.html")
+	for _, want := range []string{
+		`<time class="post-date" datetime="2024-05-06">May 6, 2024</time>`,
+		`<time class="post-updated" datetime="2024-06-07">Updated June 7, 2024</time>`,
+	} {
+		if !strings.Contains(index, want) {
+			t.Errorf("index.html missing %q:\n%s", want, index)
+		}
 	}
 }
 
@@ -325,6 +374,7 @@ func TestBuildWrites404Page(t *testing.T) {
 	wantMeta(t, page, "robots", "noindex")
 	wantMeta(t, page, "twitter:card", "summary")
 	wantNoMeta(t, page, "article:published_time")
+	wantNoMeta(t, page, "article:modified_time")
 	// 404.html is noindex: a canonical link would only mislead search engines.
 	if got := canonicalHref(t, page); got != "" {
 		t.Errorf("canonical = %q, want no canonical on the noindex 404 page", got)

@@ -1,6 +1,7 @@
 ---
 title: "Front matter"
 date: 2020-01-05
+updated: 2020-01-07
 slug: front-matter
 draft: false
 description: "The YAML block at the top of every post."
@@ -14,6 +15,7 @@ The build reads it before rendering the body.
     ---
     title: "My post"
     date: 2024-01-15
+    updated: 2024-02-20
     slug: my-post
     draft: false
     description: "A short summary for search engines and the feed."
@@ -22,7 +24,11 @@ The build reads it before rendering the body.
     ---
 
 - title is the page heading and the title of the page;
-- date orders the posts: the newest published post comes first;
+- date is the publication date: it orders the posts and is shown on the post
+  page and in the list;
+- updated is the modification date: when set, the page and the list show an
+  Updated line, and article:modified_time and the Atom feed use it; without it
+  date is used;
 - slug names the output file posts/<slug>.html;
 - draft: true keeps the post out of the build;
 - description becomes the meta description, Open Graph description and Atom

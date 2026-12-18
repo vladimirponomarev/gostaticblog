@@ -228,8 +228,8 @@ layout: post
 | Key | Applies to | Notes |
 | --- | --- | --- |
 | `title` | posts, pages | Used in `<title>`, the page heading and `og:title`. |
-| `date` | posts | `YYYY-MM-DD`, `YYYY-MM-DDTHH:MM:SS`, `YYYY-MM-DD HH:MM:SS` or RFC3339. |
-| `updated` | posts | Feed `<updated>`; falls back to `date`. |
+| `date` | posts | Publication date: `YYYY-MM-DD`, `YYYY-MM-DDTHH:MM:SS`, `YYYY-MM-DD HH:MM:SS` or RFC3339. Orders posts, is shown on the post page and in lists, and becomes `article:published_time`. |
+| `updated` | posts | Update date: shown as an `Updated` line on the post page and in lists, emitted as `article:modified_time` and feed `<updated>`; falls back to `date` in the feed and SEO. |
 | `slug` | posts, pages | Defaults to the file name without `.md`. Must be a single path segment. `404` is reserved for the not-found page. |
 | `draft` | posts | `true` posts are parsed but never rendered, never listed and never syndicated. |
 | `description` | posts, pages | Shown under the post title, used as the feed `<summary>` and as `meta description`, `og:description`, `twitter:description`. |
@@ -240,7 +240,9 @@ layout: post
 | `layout` | posts, pages | Template name; defaults to `post` / `page`. |
 
 Dates are formatted as `January 2, 2006` in the default theme. Posts without a date
-sort last and render without a timestamp.
+sort last and render without a timestamp. When `updated` is set, the post page and
+the post list also show an `Updated ...` timestamp; machine-readable output
+(`article:modified_time`, Atom `<updated>`) falls back to `date` when it is absent.
 
 ## Output layout
 
@@ -465,8 +467,9 @@ engines read. Nothing has to be added to the templates:
 
 - **Open Graph** — `og:type`, `og:title`, `og:url`, `og:site_name` on every page;
   `og:description`, `og:image` and `og:locale` when a value exists.
-- **Articles** — posts also get `article:published_time` (RFC 3339),
-  `article:author` and one `article:tag` per front matter tag.
+- **Articles** — posts also get `article:published_time` and `article:modified_time`
+  (RFC 3339; `updated` falls back to `date`), `article:author` and one `article:tag`
+  per front matter tag.
 - **Twitter Cards** — `twitter:card`, `twitter:title` and, when a value exists,
   `twitter:description`, `twitter:image`, `twitter:site` and `twitter:creator`.
 - **Search engines** — `<meta name="description">` and
@@ -992,9 +995,9 @@ The data passed to templates is:
 | Field | Contents |
 | --- | --- |
 | `.Site` | `Title`, `BaseURL`, `BasePath`, `FeedURL`, `SEO` (`Description`, `Image`, `Locale`, `TwitterSite`, `TwitterCreator`), `Year` |
-| `.Page` | `Title`, `Description`, `Slug`, `Layout`, `URL`, `Date`, `DateISO`, `IsPost` |
-| `.SEO` | `Type`, `Title`, `URL`, `SiteName`, `Description`, `Image`, `Locale`, `PublishedTime`, `Author`, `Tags`, `TwitterCard`, `TwitterSite`, `TwitterCreator`, `NoIndex` |
-| `.Posts` | index only: `Title`, `Description`, `URL`, `Date`, `DateISO` |
+| `.Page` | `Title`, `Description`, `Slug`, `Layout`, `URL`, `Date`, `DateISO`, `Updated`, `UpdatedISO`, `IsPost`, `Tags` (posts only; empty on pages) |
+| `.SEO` | `Type`, `Title`, `URL`, `SiteName`, `Description`, `Image`, `Locale`, `PublishedTime`, `ModifiedTime`, `Author`, `Tags`, `TwitterCard`, `TwitterSite`, `TwitterCreator`, `NoIndex` |
+| `.Posts` | index only: `Title`, `Description`, `URL`, `Date`, `DateISO`, `Updated`, `UpdatedISO`, `Tags` |
 | `.Message` | 404 template only: `notFound.message` when the page has no Markdown body |
 | `.Content` | the rendered Markdown, marked safe for HTML output |
 

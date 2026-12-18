@@ -128,7 +128,8 @@ li {
   text-decoration: underline;
 }
 
-.post-date {
+.post-date,
+.post-updated {
   display: block;
   margin-top: 0.15rem;
   color: var(--muted);
