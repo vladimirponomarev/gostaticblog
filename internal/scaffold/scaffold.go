@@ -678,5 +678,5 @@ notFound.title, а тело — notFound.message. Без ключа layout ст�
 
 Версию фиксирует установка:
 
-    go install github.com/vladimirponomarev/gostaticblog/cmd/gostaticblog@v0.2.0
+    go install github.com/vladimirponomarev/gostaticblog/cmd/gostaticblog@v0.3.0
 `
